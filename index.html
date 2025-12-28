@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 빵빵이 vs 옥지 - 가위바위보 대결!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Matter.js Physics Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Physics Canvas Background */
+        #physics-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .game-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3),
+                inset 0 0 80px rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: shimmer 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #ffd700 50%, #fff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+            animation: shine 3s linear infinite;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .characters-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+
+        .character {
+            text-align: center;
+            position: relative;
+        }
+
+        .character-img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            transition: all 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .character.player .character-img {
+            animation-delay: 0s;
+            box-shadow: 0 10px 30px rgba(74, 222, 128, 0.4);
+        }
+
+        .character.computer .character-img {
+            animation-delay: 1.5s;
+            box-shadow: 0 10px 30px rgba(248, 113, 113, 0.4);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(-3deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(3deg);
+            }
+        }
+
+        .character-name {
+            margin-top: 10px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .character.player .character-name {
+            color: #4ade80;
+        }
+
+        .character.computer .character-name {
+            color: #f87171;
+        }
+
+        .vs-badge {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 25px;
+        }
+
+        .score {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            padding: 15px 35px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: scoreShine 3s infinite;
+        }
+
+        @keyframes scoreShine {
+            0% {
+                left: -100%;
+            }
+
+            50%,
+            100% {
+                left: 100%;
+            }
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .score.player .score-value {
+            color: #4ade80;
+            text-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
+        }
+
+        .score.computer .score-value {
+            color: #f87171;
+            text-shadow: 0 0 20px rgba(248, 113, 113, 0.5);
+        }
+
+        .battle-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 25px;
+            min-height: 140px;
+        }
+
+        .choice-display {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .choice-display.player {
+            box-shadow: 0 0 30px rgba(74, 222, 128, 0.4);
+        }
+
+        .choice-display.computer {
+            box-shadow: 0 0 30px rgba(248, 113, 113, 0.4);
+        }
+
+        .battle-vs {
+            font-size: 2rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .result-message {
+            font-size: 1.8rem;
+            font-weight: 900;
+            min-height: 50px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .result-message.win {
+            color: #4ade80;
+            text-shadow: 0 0 30px rgba(74, 222, 128, 0.7);
+            animation: winPulse 0.5s ease-in-out 3;
+        }
+
+        .result-message.lose {
+            color: #f87171;
+            text-shadow: 0 0 30px rgba(248, 113, 113, 0.7);
+            animation: losePulse 0.5s ease-in-out 3;
+        }
+
+        .result-message.draw {
+            color: #fbbf24;
+            text-shadow: 0 0 30px rgba(251, 191, 36, 0.7);
+        }
+
+        @keyframes winPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes losePulse {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            25% {
+                transform: scale(1.05) rotate(-2deg);
+            }
+
+            75% {
+                transform: scale(1.05) rotate(2deg);
+            }
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .choice-btn {
+            width: 110px;
+            height: 110px;
+            border: none;
+            border-radius: 30px;
+            font-size: 3.5rem;
+            cursor: pointer;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-15px) scale(1.1) rotate(5deg);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-5px) scale(1) rotate(0deg);
+        }
+
+        .choice-btn.scissors {
+            background: linear-gradient(145deg, #f093fb44, #f093fb22);
+        }
+
+        .choice-btn.scissors:hover {
+            box-shadow: 0 25px 50px rgba(240, 147, 251, 0.4);
+        }
+
+        .choice-btn.rock {
+            background: linear-gradient(145deg, #667eea44, #667eea22);
+        }
+
+        .choice-btn.rock:hover {
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn.paper {
+            background: linear-gradient(145deg, #4ade8044, #4ade8022);
+        }
+
+        .choice-btn.paper:hover {
+            box-shadow: 0 25px 50px rgba(74, 222, 128, 0.4);
+        }
+
+        .choice-label {
+            display: block;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.5);
+        }
+
+        .choice-display.shake {
+            animation: shake 0.6s cubic-bezier(.36, .07, .19, .97) both;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0) rotate(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-10px) rotate(-5deg);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(10px) rotate(5deg);
+            }
+        }
+
+        .choice-display.winner {
+            animation: winner 0.5s ease-in-out 3;
+        }
+
+        @keyframes winner {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            50% {
+                transform: scale(1.2) rotate(10deg);
+            }
+        }
+
+        .floating-emoji {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 3s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-500px) rotate(720deg) scale(0);
+            }
+        }
+
+        .combo-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            pointer-events: none;
+            z-index: 100;
+            animation: comboAppear 1s ease-out forwards;
+        }
+
+        @keyframes comboAppear {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(2);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="physics-canvas"></canvas>
+
+    <div class="game-wrapper">
+        <div class="game-container">
+            <h1>🎮 가위바위보 대결!</h1>
+            <p class="subtitle">빵빵이와 옥지의 숙명적 대결!</p>
+
+            <div class="characters-area">
+                <div class="character player">
+                    <img src="bbangbbangi.png" alt="빵빵이" class="character-img" id="playerCharImg">
+                    <div class="character-name">빵빵이 (나)</div>
+                </div>
+                <div class="vs-badge">⚔️ VS ⚔️</div>
+                <div class="character computer">
+                    <img src="okji.png" alt="옥지" class="character-img" id="computerCharImg">
+                    <div class="character-name">옥지 (컴퓨터)</div>
+                </div>
+            </div>
+
+            <div class="score-board">
+                <div class="score player">
+                    <div class="score-label">빵빵이</div>
+                    <div class="score-value" id="playerScore">0</div>
+                </div>
+                <div class="score computer">
+                    <div class="score-label">옥지</div>
+                    <div class="score-value" id="computerScore">0</div>
+                </div>
+            </div>
+
+            <div class="battle-area">
+                <div class="choice-display player" id="playerChoice">❓</div>
+                <div class="battle-vs">⚡</div>
+                <div class="choice-display computer" id="computerChoice">❓</div>
+            </div>
+
+            <div class="result-message" id="resultMessage">아래 버튼을 눌러 대결 시작!</div>
+
+            <div class="choices">
+                <div>
+                    <button class="choice-btn scissors" onclick="play('scissors')" title="가위">✌️</button>
+                    <span class="choice-label">가위</span>
+                </div>
+                <div>
+                    <button class="choice-btn rock" onclick="play('rock')" title="바위">✊</button>
+                    <span class="choice-label">바위</span>
+                </div>
+                <div>
+                    <button class="choice-btn paper" onclick="play('paper')" title="보">🖐️</button>
+                    <span class="choice-label">보</span>
+                </div>
+            </div>
+
+            <button class="reset-btn" onclick="resetGame()">🔄 다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== Matter.js Physics Setup ====================
+        const { Engine, Render, World, Bodies, Body, Runner } = Matter;
+
+        // Create engine and renderer
+        const engine = Engine.create();
+        engine.world.gravity.y = 0.5;
+
+        const canvas = document.getElementById('physics-canvas');
+        const render = Render.create({
+            canvas: canvas,
+            engine: engine,
+            options: {
+                width: window.innerWidth,
+                height: window.innerHeight,
+                wireframes: false,
+                background: 'transparent'
+            }
+        });
+
+        // Create boundaries
+        const thickness = 60;
+        const ground = Bodies.rectangle(
+            window.innerWidth / 2, window.innerHeight + 30,
+            window.innerWidth * 2, thickness,
+            { isStatic: true, render: { visible: false } }
+        );
+        World.add(engine.world, [ground]);
+
+        // Start physics
+        const runner = Runner.create();
+        Runner.run(runner, engine);
+        Render.run(render);
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            render.canvas.width = window.innerWidth;
+            render.canvas.height = window.innerHeight;
+            render.options.width = window.innerWidth;
+            render.options.height = window.innerHeight;
+            Body.setPosition(ground, { x: window.innerWidth / 2, y: window.innerHeight + 30 });
+        });
+
+        // Spawn falling shapes
+        function spawnShape(x, emoji, color) {
+            const size = 30 + Math.random() * 30;
+            const shape = Bodies.circle(x, -50, size, {
+                restitution: 0.6,
+                friction: 0.1,
+                render: {
+                    fillStyle: color,
+                    strokeStyle: 'rgba(255,255,255,0.3)',
+                    lineWidth: 2
+                }
+            });
+
+            Body.setAngularVelocity(shape, (Math.random() - 0.5) * 0.2);
+            World.add(engine.world, shape);
+
+            // Remove after falling
+            setTimeout(() => {
+                World.remove(engine.world, shape);
+            }, 5000);
+        }
+
+        // Spawn shapes periodically
+        setInterval(() => {
+            const colors = ['#f093fb', '#667eea', '#4ade80', '#fbbf24', '#f87171'];
+            const x = Math.random() * window.innerWidth;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            spawnShape(x, '⭐', color);
+        }, 800);
+
+        // ==================== Game Logic ====================
+        let playerScore = 0;
+        let computerScore = 0;
+        let winStreak = 0;
+
+        const choiceEmoji = {
+            scissors: '✌️',
+            rock: '✊',
+            paper: '🖐️'
+        };
+
+        const choiceKorean = {
+            scissors: '가위',
+            rock: '바위',
+            paper: '보'
+        };
+
+        function getComputerChoice() {
+            const choices = ['scissors', 'rock', 'paper'];
+            return choices[Math.floor(Math.random() * 3)];
+        }
+
+        function determineWinner(player, computer) {
+            if (player === computer) return 'draw';
+            if (
+                (player === 'scissors' && computer === 'paper') ||
+                (player === 'rock' && computer === 'scissors') ||
+                (player === 'paper' && computer === 'rock')
+            ) return 'win';
+            return 'lose';
+        }
+
+        function createFloatingEmoji(emoji, x, y) {
+            const el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.textContent = emoji;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function showComboText(text) {
+            const el = document.createElement('div');
+            el.className = 'combo-text';
+            el.textContent = text;
+            document.querySelector('.game-container').appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        function spawnVictoryShapes(count, color) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    spawnShape(x, '⭐', color);
+                }, i * 50);
+            }
+        }
+
+        function play(playerChoice) {
+            const computerChoice = getComputerChoice();
+            const result = determineWinner(playerChoice, computerChoice);
+
+            const playerDisplay = document.getElementById('playerChoice');
+            const computerDisplay = document.getElementById('computerChoice');
+            const playerCharImg = document.getElementById('playerCharImg');
+            const computerCharImg = document.getElementById('computerCharImg');
+
+            // Shake animation
+            playerDisplay.classList.add('shake');
+            computerDisplay.classList.add('shake');
+
+            setTimeout(() => {
+                playerDisplay.textContent = choiceEmoji[playerChoice];
+                computerDisplay.textContent = choiceEmoji[computerChoice];
+
+                playerDisplay.classList.remove('shake');
+                computerDisplay.classList.remove('shake');
+
+                // Update result
+                const resultMessage = document.getElementById('resultMessage');
+                resultMessage.className = 'result-message';
+
+                if (result === 'win') {
+                    playerScore++;
+                    winStreak++;
+                    resultMessage.textContent = `🎉 빵빵이 승리! ${choiceKorean[playerChoice]} > ${choiceKorean[computerChoice]}`;
+                    resultMessage.classList.add('win');
+                    playerDisplay.classList.add('winner');
+                    playerCharImg.style.transform = 'scale(1.2)';
+                    computerCharImg.style.transform = 'scale(0.9)';
+
+                    // Celebration effects
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#4ade80', '#22c55e', '#86efac']
+                    });
+                    spawnVictoryShapes(15, '#4ade80');
+
+                    // Create floating emojis
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => {
+                            createFloatingEmoji('🎉', Math.random() * window.innerWidth, window.innerHeight - 100);
+                        }, i * 100);
+                    }
+
+                    // Combo system
+                    if (winStreak >= 3) {
+                        showComboText(`🔥 ${winStreak}연승!`);
+                        confetti({
+                            particleCount: 200,
+                            spread: 100,
+                            origin: { y: 0.5 }
+                        });
+                    }
+
+                } else if (result === 'lose') {
+                    computerScore++;
+                    winStreak = 0;
+                    resultMessage.textContent = `😢 옥지 승리! ${choiceKorean[computerChoice]} > ${choiceKorean[playerChoice]}`;
+                    resultMessage.classList.add('lose');
+                    computerDisplay.classList.add('winner');
+                    computerCharImg.style.transform = 'scale(1.2)';
+                    playerCharImg.style.transform = 'scale(0.9)';
+
+                    spawnVictoryShapes(10, '#f87171');
+
+                    for (let i = 0; i < 3; i++) {
+                        setTimeout(() => {
+                            createFloatingEmoji('💔', Math.random() * window.innerWidth, window.innerHeight - 100);
+                        }, i * 100);
+                    }
+
+                } else {
+                    resultMessage.textContent = `🤝 무승부! 둘 다 ${choiceKorean[playerChoice]}!`;
+                    resultMessage.classList.add('draw');
+                    playerCharImg.style.transform = 'scale(1)';
+                    computerCharImg.style.transform = 'scale(1)';
+
+                    spawnVictoryShapes(5, '#fbbf24');
+                }
+
+                setTimeout(() => {
+                    playerDisplay.classList.remove('winner');
+                    computerDisplay.classList.remove('winner');
+                    playerCharImg.style.transform = '';
+                    computerCharImg.style.transform = '';
+                }, 1500);
+
+                document.getElementById('playerScore').textContent = playerScore;
+                document.getElementById('computerScore').textContent = computerScore;
+            }, 400);
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            computerScore = 0;
+            winStreak = 0;
+
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('computerScore').textContent = '0';
+            document.getElementById('playerChoice').textContent = '❓';
+            document.getElementById('computerChoice').textContent = '❓';
+
+            const resultMessage = document.getElementById('resultMessage');
+            resultMessage.className = 'result-message';
+            resultMessage.textContent = '아래 버튼을 눌러 대결 시작!';
+
+            // Reset celebration
+            confetti({
+                particleCount: 50,
+                spread: 60,
+                origin: { y: 0.7 },
+                colors: ['#667eea', '#764ba2', '#f093fb']
+            });
+        }
+    </script>
+</body>
+
+</html>

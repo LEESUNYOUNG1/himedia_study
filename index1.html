@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>옥지 vs 빵빵이 돌던지기 대결!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+            font-size: 2.2rem;
+            text-shadow: 0 0 20px rgba(255, 200, 100, 0.8);
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf63);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-container {
+            position: relative;
+            width: 1000px;
+            height: 550px;
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 60%, #7CB342 60%, #558B2F 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 100px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border: 4px solid #4a4a6a;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: floatCloud 20s infinite linear;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+
+        .cloud1 {
+            width: 60px;
+            height: 30px;
+            top: 30px;
+            left: -80px;
+        }
+
+        .cloud1::before {
+            width: 35px;
+            height: 35px;
+            top: -15px;
+            left: 10px;
+        }
+
+        .cloud1::after {
+            width: 25px;
+            height: 25px;
+            top: -10px;
+            left: 35px;
+        }
+
+        .cloud2 {
+            width: 80px;
+            height: 40px;
+            top: 80px;
+            left: -120px;
+            animation-delay: 7s;
+            animation-duration: 25s;
+        }
+
+        .cloud2::before {
+            width: 45px;
+            height: 45px;
+            top: -20px;
+            left: 15px;
+        }
+
+        .cloud2::after {
+            width: 35px;
+            height: 35px;
+            top: -15px;
+            left: 45px;
+        }
+
+        @keyframes floatCloud {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(1200px);
+            }
+        }
+
+        .hp-container {
+            position: absolute;
+            top: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .hp-container.left {
+            left: 30px;
+        }
+
+        .hp-container.right {
+            right: 30px;
+        }
+
+        .hp-label {
+            color: #fff;
+            font-weight: bold;
+            font-size: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hp-bar-bg {
+            width: 180px;
+            height: 25px;
+            background: linear-gradient(180deg, #333, #222);
+            border-radius: 12px;
+            border: 3px solid #555;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hp-bar-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .hp-bar-fill.okji {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e8e);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+        }
+
+        .hp-bar-fill.bbangbbangi {
+            background: linear-gradient(90deg, #6bcf63, #8ee088);
+            box-shadow: 0 0 10px rgba(107, 207, 99, 0.7);
+        }
+
+        .hp-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .character {
+            position: absolute;
+            bottom: 60px;
+            width: 120px;
+            height: 120px;
+            transition: transform 0.3s ease;
+        }
+
+        .character-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .character img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.4));
+        }
+
+        .character.throwing {
+            animation: throwMotion 0.5s ease;
+        }
+
+        @keyframes throwMotion {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            30% {
+                transform: rotate(-15deg) scale(1.1);
+            }
+
+            50% {
+                transform: rotate(10deg) scale(1.05);
+            }
+
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+        }
+
+        .character.hit {
+            animation: hitShake 0.5s ease;
+        }
+
+        @keyframes hitShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-10px) rotate(-5deg);
+            }
+
+            40% {
+                transform: translateX(10px) rotate(5deg);
+            }
+
+            60% {
+                transform: translateX(-10px) rotate(-5deg);
+            }
+
+            80% {
+                transform: translateX(10px) rotate(5deg);
+            }
+        }
+
+        .okji {
+            left: 80px;
+        }
+
+        .bbangbbangi {
+            right: 80px;
+            transform: scaleX(-1);
+        }
+
+        .bbangbbangi.throwing {
+            animation: throwMotionFlipped 0.5s ease;
+        }
+
+        @keyframes throwMotionFlipped {
+            0% {
+                transform: scaleX(-1) rotate(0deg) scale(1);
+            }
+
+            30% {
+                transform: scaleX(-1) rotate(-15deg) scale(1.1);
+            }
+
+            50% {
+                transform: scaleX(-1) rotate(10deg) scale(1.05);
+            }
+
+            100% {
+                transform: scaleX(-1) rotate(0deg) scale(1);
+            }
+        }
+
+        .bbangbbangi.hit {
+            animation: hitShakeFlipped 0.5s ease;
+        }
+
+        @keyframes hitShakeFlipped {
+
+            0%,
+            100% {
+                transform: scaleX(-1) translateX(0);
+            }
+
+            20% {
+                transform: scaleX(-1) translateX(-10px) rotate(-5deg);
+            }
+
+            40% {
+                transform: scaleX(-1) translateX(10px) rotate(5deg);
+            }
+
+            60% {
+                transform: scaleX(-1) translateX(-10px) rotate(-5deg);
+            }
+
+            80% {
+                transform: scaleX(-1) translateX(10px) rotate(5deg);
+            }
+        }
+
+        /* 머리 위 혹 스타일 - 더 리얼하게 */
+        .bumps-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            pointer-events: none;
+        }
+
+        .bump {
+            position: absolute;
+            border-radius: 50% 50% 45% 45%;
+            background: radial-gradient(ellipse at 30% 25%,
+                    #ffb3b3 0%,
+                    #ff8888 25%,
+                    #dd6666 50%,
+                    #bb4444 75%,
+                    #993333 100%);
+            box-shadow:
+                inset 3px 3px 8px rgba(255, 200, 200, 0.6),
+                inset -2px -2px 6px rgba(100, 30, 30, 0.5),
+                0 3px 6px rgba(0, 0, 0, 0.4),
+                0 0 10px rgba(255, 100, 100, 0.3);
+            animation: bumpAppear 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 15;
+        }
+
+        .bump::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 30%;
+            height: 25%;
+            background: radial-gradient(ellipse, rgba(255, 255, 255, 0.7), transparent);
+            border-radius: 50%;
+        }
+
+        .bump::after {
+            content: '★';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #ffdd00;
+            text-shadow: 0 0 5px #ffdd00;
+            animation: starSpin 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes bumpAppear {
+            0% {
+                transform: scale(0) translateY(10px);
+            }
+
+            60% {
+                transform: scale(1.3) translateY(-5px);
+            }
+
+            100% {
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes starSpin {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) rotate(0deg) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) rotate(360deg) scale(0);
+            }
+        }
+
+        .stone {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #999, #666, #444);
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5), inset -2px -2px 5px rgba(0, 0, 0, 0.3);
+            z-index: 20;
+        }
+
+        /* 포물선 미리보기 */
+        .trajectory-line {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .trajectory-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(107, 207, 99, 0.6));
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(107, 207, 99, 0.8);
+        }
+
+        .trajectory-dot.ai {
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(255, 107, 107, 0.6));
+            box-shadow: 0 0 6px rgba(255, 107, 107, 0.8);
+        }
+
+        /* HP 포션 스타일 */
+        .potion {
+            position: absolute;
+            width: 35px;
+            height: 45px;
+            z-index: 25;
+            animation: potionFloat 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        .potion-bottle {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .potion-cap {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 8px;
+            background: linear-gradient(180deg, #8B4513, #654321);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .potion-neck {
+            position: absolute;
+            top: 7px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 8px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+            border: 2px solid rgba(255, 100, 150, 0.5);
+            border-radius: 2px;
+        }
+
+        .potion-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(180deg, #ff6b9d, #ff4777, #cc2255);
+            border-radius: 5px 5px 12px 12px;
+            box-shadow:
+                inset 5px 5px 10px rgba(255, 150, 180, 0.6),
+                inset -3px -3px 8px rgba(150, 20, 60, 0.4),
+                0 4px 15px rgba(255, 71, 119, 0.6);
+            overflow: hidden;
+        }
+
+        .potion-body::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 8px;
+            height: 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent);
+            border-radius: 50%;
+        }
+
+        .potion-body::after {
+            content: '♥';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 5px rgba(255, 200, 220, 0.8);
+        }
+
+        .potion-shine {
+            position: absolute;
+            top: 18px;
+            right: 4px;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: shine 1.5s ease-in-out infinite;
+        }
+
+        @keyframes potionFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes shine {
+
+            0%,
+            100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        .potion-falling {
+            animation: potionFall linear forwards;
+        }
+
+        @keyframes potionFall {
+            to {
+                transform: translateY(600px);
+            }
+        }
+
+        .controls {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(107, 207, 99, 0.5);
+            z-index: 30;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-label {
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .gauge-container {
+            width: 130px;
+            height: 22px;
+            background: linear-gradient(180deg, #333, #222);
+            border-radius: 11px;
+            border: 2px solid #555;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #FFEB3B, #f44336);
+            width: 0%;
+            transition: width 0.05s linear;
+            border-radius: 9px;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .angle-display {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(180deg, #333, #222);
+            border-radius: 50%;
+            border: 3px solid #555;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .needle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 3px;
+            background: linear-gradient(90deg, #6bcf63, #8ee088);
+            transform-origin: left center;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(107, 207, 99, 0.8);
+        }
+
+        .angle-value {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .turn-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 12px 30px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: 3px solid #ffd93d;
+            box-shadow: 0 0 25px rgba(255, 217, 61, 0.6);
+            z-index: 50;
+        }
+
+        .instruction {
+            color: rgba(255, 255, 255, 0.85);
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            max-width: 900px;
+        }
+
+        .instruction span {
+            color: #6bcf63;
+            font-weight: bold;
+        }
+
+        .instruction .okji-color {
+            color: #ff6b6b;
+        }
+
+        .instruction .potion-color {
+            color: #ff6b9d;
+        }
+
+        .hit-effect {
+            position: absolute;
+            pointer-events: none;
+            animation: hitBurst 0.6s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes hitBurst {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        .heal-effect {
+            position: absolute;
+            pointer-events: none;
+            animation: healBurst 0.8s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes healBurst {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(2);
+                opacity: 0;
+            }
+        }
+
+        .damage-text {
+            position: absolute;
+            color: #ff4444;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            animation: damageFloat 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .heal-text {
+            position: absolute;
+            color: #44ff88;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            animation: healFloat 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes damageFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.5);
+            }
+        }
+
+        @keyframes healFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(1.3);
+            }
+        }
+
+        .winner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .winner-text {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ffd93d;
+            text-shadow: 0 0 30px rgba(255, 217, 61, 0.8);
+            animation: pulse 1s infinite alternate;
+            text-align: center;
+        }
+
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.1);
+            }
+        }
+
+        .winner-sub {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-top: 20px;
+        }
+
+        .restart-btn {
+            margin-top: 30px;
+            padding: 15px 50px;
+            font-size: 1.4rem;
+            background: linear-gradient(145deg, #6bcf63, #4CAF50);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(107, 207, 99, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(107, 207, 99, 0.7);
+        }
+
+        .ai-thinking {
+            position: absolute;
+            top: 100px;
+            left: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #333;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            animation: thinking 1s infinite;
+            display: none;
+            z-index: 40;
+        }
+
+        @keyframes thinking {
+
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .player-tag {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .player-tag.ai {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e8e);
+        }
+
+        .player-tag.user {
+            background: linear-gradient(90deg, #6bcf63, #8ee088);
+            transform: translateX(-50%) scaleX(-1);
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🪨 옥지(AI) vs 빵빵이(YOU) 돌던지기 대결! 🪨</h1>
+
+    <div class="game-container" id="game-container">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+
+        <!-- HP 바 -->
+        <div class="hp-container left">
+            <span class="hp-label">옥지 HP</span>
+            <div class="hp-bar-bg">
+                <div class="hp-bar-fill okji" id="okji-hp-bar"></div>
+                <span class="hp-text" id="okji-hp-text">100 / 100</span>
+            </div>
+        </div>
+
+        <div class="hp-container right">
+            <span class="hp-label">빵빵이 HP</span>
+            <div class="hp-bar-bg">
+                <div class="hp-bar-fill bbangbbangi" id="bbangbbangi-hp-bar"></div>
+                <span class="hp-text" id="bbangbbangi-hp-text">100 / 100</span>
+            </div>
+        </div>
+
+        <div class="turn-indicator" id="turn-indicator">빵빵이의 차례!</div>
+
+        <div class="ai-thinking" id="ai-thinking">옥지가 생각 중... 🤔</div>
+
+        <div class="character okji" id="okji">
+            <div class="character-wrapper">
+                <div class="bumps-container" id="okji-bumps"></div>
+                <img src="okji.png" alt="옥지">
+            </div>
+            <span class="player-tag ai">AI</span>
+        </div>
+
+        <div class="character bbangbbangi" id="bbangbbangi">
+            <div class="character-wrapper">
+                <div class="bumps-container" id="bbangbbangi-bumps"></div>
+                <img src="bbangbbangi.png" alt="빵빵이">
+            </div>
+            <span class="player-tag user">YOU</span>
+        </div>
+
+        <!-- 포물선 미리보기 -->
+        <div class="trajectory-line" id="trajectory-line"></div>
+
+        <div class="controls" id="player-controls">
+            <div class="control-group">
+                <span class="control-label">각도</span>
+                <div class="angle-display" id="angle-display">
+                    <div class="needle" id="needle"></div>
+                    <span class="angle-value" id="angle-value">45°</span>
+                </div>
+            </div>
+            <div class="control-group">
+                <span class="control-label">파워</span>
+                <div class="gauge-container">
+                    <div class="gauge-fill" id="power-gauge"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="instruction">
+        <span class="okji-color">옥지(AI)</span>와 <span>빵빵이(YOU)</span>의 대결! |
+        마우스 <span>위아래</span>로 각도 조절 → <span>클릭 홀드</span>로 파워 충전 → <span>놓으면</span> 발사!<br>
+        💊 <span class="potion-color">하늘에서 떨어지는 HP 포션</span>을 돌로 맞추면 체력 회복!
+    </p>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const okjiChar = document.getElementById('okji');
+        const bbangbangiChar = document.getElementById('bbangbbangi');
+        const needle = document.getElementById('needle');
+        const angleValue = document.getElementById('angle-value');
+        const powerGauge = document.getElementById('power-gauge');
+        const turnIndicator = document.getElementById('turn-indicator');
+        const playerControls = document.getElementById('player-controls');
+        const aiThinking = document.getElementById('ai-thinking');
+        const trajectoryLine = document.getElementById('trajectory-line');
+
+        const okjiHpBar = document.getElementById('okji-hp-bar');
+        const okjiHpText = document.getElementById('okji-hp-text');
+        const bbangbangiHpBar = document.getElementById('bbangbbangi-hp-bar');
+        const bbangbangiHpText = document.getElementById('bbangbbangi-hp-text');
+
+        const okjiBumps = document.getElementById('okji-bumps');
+        const bbangbangiBumps = document.getElementById('bbangbbangi-bumps');
+
+        // 게임 상태
+        let currentTurn = 'bbangbbangi';
+        let angle = 45;
+        let power = 0;
+        let isCharging = false;
+        let chargeInterval = null;
+        let isAnimating = false;
+
+        const maxHp = 100;
+        let okjiHp = maxHp;
+        let bbangbangiHp = maxHp;
+
+        let okjiBumpCount = 0;
+        let bbangbangiBumpCount = 0;
+
+        // 포션 관련
+        let potions = [];
+        let potionSpawnInterval = null;
+
+        // 포물선 미리보기 업데이트
+        function updateTrajectory() {
+            trajectoryLine.innerHTML = '';
+
+            if (isAnimating || currentTurn !== 'bbangbbangi') return;
+
+            const containerRect = gameContainer.getBoundingClientRect();
+            const startX = containerRect.width - 140;
+            const startY = containerRect.height - 130;
+
+            const angleRad = angle * Math.PI / 180;
+            const previewPower = 70; // 미리보기용 고정 파워
+            const direction = -1; // 빵빵이는 왼쪽으로
+
+            const velocityX = Math.cos(angleRad) * previewPower * 0.22 * direction;
+            const velocityY = -Math.sin(angleRad) * previewPower * 0.22;
+            const gravity = 0.35;
+
+            let x = startX;
+            let y = startY;
+            let vx = velocityX;
+            let vy = velocityY;
+
+            for (let i = 0; i < 25; i++) {
+                vy += gravity;
+                x += vx;
+                y += vy;
+
+                if (y > containerRect.height - 50 || x < 0) break;
+
+                const dot = document.createElement('div');
+                dot.className = 'trajectory-dot';
+                dot.style.left = (x - 4) + 'px';
+                dot.style.top = (y - 4) + 'px';
+                dot.style.opacity = 1 - (i * 0.035);
+                dot.style.transform = `scale(${1 - i * 0.025})`;
+                trajectoryLine.appendChild(dot);
+            }
+        }
+
+        // 각도 조절
+        gameContainer.addEventListener('mousemove', (e) => {
+            if (isAnimating || currentTurn !== 'bbangbbangi' || isCharging) return;
+
+            const rect = gameContainer.getBoundingClientRect();
+            const relativeY = e.clientY - rect.top;
+            const height = rect.height;
+
+            angle = Math.round(75 - (relativeY / height) * 60);
+            angle = Math.max(15, Math.min(75, angle));
+
+            angleValue.textContent = angle + '°';
+            needle.style.transform = `translateY(-50%) rotate(-${angle}deg)`;
+
+            updateTrajectory();
+        });
+
+        // 파워 충전 시작
+        gameContainer.addEventListener('mousedown', (e) => {
+            if (isAnimating || currentTurn !== 'bbangbbangi') return;
+
+            isCharging = true;
+            power = 0;
+            trajectoryLine.innerHTML = ''; // 충전 중에는 궤적 숨김
+
+            chargeInterval = setInterval(() => {
+                power += 2;
+                if (power > 100) power = 100;
+                powerGauge.style.width = power + '%';
+            }, 30);
+        });
+
+        // 돌 던지기
+        gameContainer.addEventListener('mouseup', () => {
+            if (!isCharging || isAnimating || currentTurn !== 'bbangbbangi') return;
+
+            isCharging = false;
+            clearInterval(chargeInterval);
+
+            if (power < 10) {
+                power = 0;
+                powerGauge.style.width = '0%';
+                updateTrajectory();
+                return;
+            }
+
+            throwStone('bbangbbangi', angle, power);
+        });
+
+        function throwStone(thrower, throwAngle, throwPower) {
+            isAnimating = true;
+            turnIndicator.style.display = 'none';
+            trajectoryLine.innerHTML = '';
+
+            const currentChar = thrower === 'okji' ? okjiChar : bbangbangiChar;
+            currentChar.classList.add('throwing');
+
+            setTimeout(() => {
+                currentChar.classList.remove('throwing');
+            }, 500);
+
+            // 랜덤 돌 크기
+            const stoneSize = 15 + Math.random() * 25;
+            const baseDamage = Math.round(10 + (stoneSize - 15) / 25 * 15);
+
+            const stone = document.createElement('div');
+            stone.className = 'stone';
+            stone.style.width = stoneSize + 'px';
+            stone.style.height = stoneSize + 'px';
+
+            const containerRect = gameContainer.getBoundingClientRect();
+
+            let startX, startY;
+            const direction = thrower === 'bbangbbangi' ? -1 : 1;
+
+            if (thrower === 'okji') {
+                startX = 140;
+                startY = containerRect.height - 130;
+            } else {
+                startX = containerRect.width - 140;
+                startY = containerRect.height - 130;
+            }
+
+            stone.style.left = startX + 'px';
+            stone.style.top = startY + 'px';
+
+            gameContainer.appendChild(stone);
+
+            const angleRad = throwAngle * Math.PI / 180;
+            let velocityX = Math.cos(angleRad) * throwPower * 0.22 * direction;
+            let velocityY = -Math.sin(angleRad) * throwPower * 0.22;
+            const gravity = 0.35;
+            const airResistance = 0.995;
+
+            let x = startX;
+            let y = startY;
+            let rotation = 0;
+
+            const targetRect = {
+                left: thrower === 'okji' ? containerRect.width - 200 : 80,
+                right: thrower === 'okji' ? containerRect.width - 80 : 200,
+                top: containerRect.height - 180,
+                bottom: containerRect.height - 60
+            };
+
+            function animate() {
+                velocityY += gravity;
+                velocityX *= airResistance;
+
+                x += velocityX;
+                y += velocityY;
+                rotation += velocityX * 3;
+
+                stone.style.left = x + 'px';
+                stone.style.top = y + 'px';
+                stone.style.transform = `rotate(${rotation}deg)`;
+
+                const stoneCenter = { x: x + stoneSize / 2, y: y + stoneSize / 2 };
+
+                // 포션 충돌 검사
+                for (let i = potions.length - 1; i >= 0; i--) {
+                    const potion = potions[i];
+                    const potionRect = potion.element.getBoundingClientRect();
+                    const containerRect2 = gameContainer.getBoundingClientRect();
+
+                    const potionX = potionRect.left - containerRect2.left + potionRect.width / 2;
+                    const potionY = potionRect.top - containerRect2.top + potionRect.height / 2;
+
+                    const dist = Math.sqrt(Math.pow(stoneCenter.x - potionX, 2) + Math.pow(stoneCenter.y - potionY, 2));
+
+                    if (dist < stoneSize / 2 + 20) {
+                        // 포션 획득!
+                        stone.remove();
+                        hitPotion(potion, thrower);
+                        potions.splice(i, 1);
+
+                        setTimeout(() => switchTurn(), 1000);
+                        return;
+                    }
+                }
+
+                // 캐릭터 충돌 검사
+                if (stoneCenter.x >= targetRect.left && stoneCenter.x <= targetRect.right &&
+                    stoneCenter.y >= targetRect.top && stoneCenter.y <= targetRect.bottom) {
+
+                    stone.remove();
+                    const target = thrower === 'okji' ? 'bbangbbangi' : 'okji';
+                    handleHit(target, baseDamage, stoneCenter.x, stoneCenter.y);
+                    return;
+                }
+
+                if (y > containerRect.height - 50 || x < -50 || x > containerRect.width + 50) {
+                    stone.style.transition = 'opacity 0.5s';
+                    stone.style.opacity = '0';
+                    setTimeout(() => stone.remove(), 500);
+
+                    setTimeout(() => switchTurn(), 800);
+                    return;
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            requestAnimationFrame(animate);
+
+            power = 0;
+            powerGauge.style.width = '0%';
+        }
+
+        function hitPotion(potion, thrower) {
+            const potionRect = potion.element.getBoundingClientRect();
+            const containerRect = gameContainer.getBoundingClientRect();
+            const x = potionRect.left - containerRect.left + potionRect.width / 2;
+            const y = potionRect.top - containerRect.top + potionRect.height / 2;
+
+            // 힐 이펙트
+            createHealEffect(x, y);
+
+            // HP 회복
+            const healAmount = 20 + Math.floor(Math.random() * 15); // 20~35 회복
+
+            if (thrower === 'bbangbbangi') {
+                bbangbangiHp = Math.min(maxHp, bbangbangiHp + healAmount);
+                updateHpDisplay('bbangbbangi');
+            } else {
+                okjiHp = Math.min(maxHp, okjiHp + healAmount);
+                updateHpDisplay('okji');
+            }
+
+            showHealText(x, y - 20, healAmount);
+
+            potion.element.remove();
+        }
+
+        function createHealEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'heal-effect';
+            effect.style.left = x + 'px';
+            effect.style.top = y + 'px';
+            effect.innerHTML = `
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="35" fill="none" stroke="#44ff88" stroke-width="3"/>
+                    <text x="40" y="48" text-anchor="middle" font-size="30" fill="#44ff88">♥</text>
+                </svg>
+            `;
+            gameContainer.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 800);
+        }
+
+        function showHealText(x, y, amount) {
+            const healText = document.createElement('div');
+            healText.className = 'heal-text';
+            healText.style.left = x + 'px';
+            healText.style.top = y + 'px';
+            healText.textContent = `+${amount} HP`;
+            gameContainer.appendChild(healText);
+
+            setTimeout(() => healText.remove(), 1000);
+        }
+
+        function handleHit(target, damage, x, y) {
+            const targetChar = target === 'okji' ? okjiChar : bbangbangiChar;
+
+            createHitEffect(x, y);
+            showDamageText(x, y - 30, damage);
+
+            targetChar.classList.add('hit');
+            setTimeout(() => targetChar.classList.remove('hit'), 500);
+
+            if (target === 'okji') {
+                okjiHp = Math.max(0, okjiHp - damage);
+                updateHpDisplay('okji');
+                addBump('okji');
+            } else {
+                bbangbangiHp = Math.max(0, bbangbangiHp - damage);
+                updateHpDisplay('bbangbbangi');
+                addBump('bbangbbangi');
+            }
+
+            setTimeout(() => {
+                if (okjiHp <= 0) {
+                    showWinner('bbangbbangi');
+                    return;
+                }
+                if (bbangbangiHp <= 0) {
+                    showWinner('okji');
+                    return;
+                }
+
+                switchTurn();
+            }, 1000);
+        }
+
+        function updateHpDisplay(who) {
+            if (who === 'okji') {
+                const percent = (okjiHp / maxHp) * 100;
+                okjiHpBar.style.width = percent + '%';
+                okjiHpText.textContent = `${okjiHp} / ${maxHp}`;
+            } else {
+                const percent = (bbangbangiHp / maxHp) * 100;
+                bbangbangiHpBar.style.width = percent + '%';
+                bbangbangiHpText.textContent = `${bbangbangiHp} / ${maxHp}`;
+            }
+        }
+
+        function addBump(who) {
+            const bumpsContainer = who === 'okji' ? okjiBumps : bbangbangiBumps;
+            const bumpCount = who === 'okji' ? ++okjiBumpCount : ++bbangbangiBumpCount;
+
+            if (bumpCount > 5) return;
+
+            const bump = document.createElement('div');
+            bump.className = 'bump';
+
+            // 혹 크기
+            const size = 18 + Math.random() * 12;
+            bump.style.width = size + 'px';
+            bump.style.height = (size * 0.85) + 'px';
+
+            // 머리 위쪽 중앙 부근에 배치
+            const offsetX = 35 + Math.random() * 50;
+            const offsetY = -5 - (bumpCount * 12) - Math.random() * 8;
+
+            bump.style.left = offsetX + 'px';
+            bump.style.top = offsetY + 'px';
+
+            bumpsContainer.appendChild(bump);
+        }
+
+        function createHitEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'hit-effect';
+            effect.style.left = x + 'px';
+            effect.style.top = y + 'px';
+            effect.innerHTML = `
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                    <polygon points="40,5 45,30 70,30 50,45 58,70 40,55 22,70 30,45 10,30 35,30" 
+                             fill="#ffd93d" stroke="#ff6b6b" stroke-width="2"/>
+                </svg>
+            `;
+            gameContainer.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 600);
+        }
+
+        function showDamageText(x, y, damage) {
+            const dmgText = document.createElement('div');
+            dmgText.className = 'damage-text';
+            dmgText.style.left = x + 'px';
+            dmgText.style.top = y + 'px';
+            dmgText.textContent = `-${damage}`;
+            gameContainer.appendChild(dmgText);
+
+            setTimeout(() => dmgText.remove(), 1000);
+        }
+
+        function switchTurn() {
+            isAnimating = false;
+
+            if (currentTurn === 'bbangbbangi') {
+                currentTurn = 'okji';
+                turnIndicator.textContent = '옥지의 차례!';
+                turnIndicator.style.borderColor = '#ff6b6b';
+                turnIndicator.style.display = 'block';
+                playerControls.style.opacity = '0.3';
+                playerControls.style.pointerEvents = 'none';
+                trajectoryLine.innerHTML = '';
+
+                setTimeout(() => aiTurn(), 1000);
+            } else {
+                currentTurn = 'bbangbbangi';
+                turnIndicator.textContent = '빵빵이의 차례!';
+                turnIndicator.style.borderColor = '#6bcf63';
+                turnIndicator.style.display = 'block';
+                playerControls.style.opacity = '1';
+                playerControls.style.pointerEvents = 'auto';
+
+                updateTrajectory();
+            }
+        }
+
+        function aiTurn() {
+            aiThinking.style.display = 'block';
+
+            // AI: 포션이 있으면 가끔 포션을 노림 (30% 확률)
+            let targetPotion = null;
+            if (potions.length > 0 && Math.random() < 0.3 && okjiHp < 70) {
+                targetPotion = potions[0];
+            }
+
+            let aiAngle, aiPower;
+
+            if (targetPotion) {
+                // 포션을 향해 조준
+                const potionRect = targetPotion.element.getBoundingClientRect();
+                const containerRect = gameContainer.getBoundingClientRect();
+                const potionY = potionRect.top - containerRect.top;
+
+                aiAngle = 50 + Math.random() * 20;
+                aiPower = 50 + Math.random() * 30;
+            } else {
+                // 플레이어를 향해 조준
+                aiAngle = 35 + Math.random() * 25;
+                aiPower = 60 + Math.random() * 30;
+
+                // 20% 확률로 실수
+                if (Math.random() < 0.2) {
+                    aiAngle = 20 + Math.random() * 50;
+                    aiPower = 40 + Math.random() * 40;
+                }
+            }
+
+            // AI 포물선 미리보기 표시
+            showAiTrajectory(aiAngle, aiPower);
+
+            setTimeout(() => {
+                aiThinking.style.display = 'none';
+                trajectoryLine.innerHTML = '';
+                throwStone('okji', aiAngle, aiPower);
+            }, 1500);
+        }
+
+        // AI 포물선 미리보기
+        function showAiTrajectory(throwAngle, throwPower) {
+            trajectoryLine.innerHTML = '';
+
+            const containerRect = gameContainer.getBoundingClientRect();
+            const startX = 140;
+            const startY = containerRect.height - 130;
+
+            const angleRad = throwAngle * Math.PI / 180;
+            const direction = 1; // 옥지는 오른쪽으로
+
+            const velocityX = Math.cos(angleRad) * throwPower * 0.22 * direction;
+            const velocityY = -Math.sin(angleRad) * throwPower * 0.22;
+            const gravity = 0.35;
+
+            let x = startX;
+            let y = startY;
+            let vx = velocityX;
+            let vy = velocityY;
+
+            for (let i = 0; i < 25; i++) {
+                vy += gravity;
+                x += vx;
+                y += vy;
+
+                if (y > containerRect.height - 50 || x > containerRect.width) break;
+
+                const dot = document.createElement('div');
+                dot.className = 'trajectory-dot ai';
+                dot.style.left = (x - 4) + 'px';
+                dot.style.top = (y - 4) + 'px';
+                dot.style.opacity = 1 - (i * 0.035);
+                dot.style.transform = `scale(${1 - i * 0.025})`;
+                trajectoryLine.appendChild(dot);
+            }
+        }
+
+        // 포션 스폰
+        function spawnPotion() {
+            if (potions.length >= 2) return; // 최대 2개
+
+            const containerRect = gameContainer.getBoundingClientRect();
+            const x = 200 + Math.random() * 600; // 중앙 영역에 스폰
+
+            const potionEl = document.createElement('div');
+            potionEl.className = 'potion';
+            potionEl.innerHTML = `
+                <div class="potion-bottle">
+                    <div class="potion-cap"></div>
+                    <div class="potion-neck"></div>
+                    <div class="potion-body"></div>
+                    <div class="potion-shine"></div>
+                </div>
+            `;
+            potionEl.style.left = x + 'px';
+            potionEl.style.top = '-50px';
+
+            gameContainer.appendChild(potionEl);
+
+            const potion = {
+                element: potionEl,
+                x: x,
+                y: -50
+            };
+            potions.push(potion);
+
+            // 포션 떨어지기 애니메이션
+            let potionY = -50;
+            const fallSpeed = 1.5;
+
+            function fallPotion() {
+                potionY += fallSpeed;
+                potionEl.style.top = potionY + 'px';
+                potion.y = potionY;
+
+                // 땅에 닿으면 제거
+                if (potionY > containerRect.height - 100) {
+                    setTimeout(() => {
+                        potionEl.style.transition = 'opacity 0.5s';
+                        potionEl.style.opacity = '0';
+                        setTimeout(() => {
+                            potionEl.remove();
+                            const idx = potions.indexOf(potion);
+                            if (idx > -1) potions.splice(idx, 1);
+                        }, 500);
+                    }, 2000);
+                    return;
+                }
+
+                requestAnimationFrame(fallPotion);
+            }
+
+            fallPotion();
+        }
+
+        function startPotionSpawner() {
+            potionSpawnInterval = setInterval(() => {
+                if (Math.random() < 0.4) { // 40% 확률로 스폰
+                    spawnPotion();
+                }
+            }, 5000); // 5초마다 체크
+        }
+
+        function showWinner(winner) {
+            isAnimating = true;
+            clearInterval(potionSpawnInterval);
+
+            let winnerName, loserName, winnerColor;
+            if (winner === 'bbangbbangi') {
+                winnerName = '🎉 빵빵이 승리! 🎉';
+                loserName = '옥지(AI)를 쓰러뜨렸습니다!';
+                winnerColor = '#6bcf63';
+            } else {
+                winnerName = '😈 옥지 승리! 😈';
+                loserName = 'AI에게 패배했습니다...';
+                winnerColor = '#ff6b6b';
+            }
+
+            const overlay = document.createElement('div');
+            overlay.className = 'winner-overlay';
+            overlay.innerHTML = `
+                <div class="winner-text" style="color: ${winnerColor}">${winnerName}</div>
+                <div class="winner-sub">${loserName}</div>
+                <button class="restart-btn" onclick="restartGame()">다시 도전!</button>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        function restartGame() {
+            const overlay = document.querySelector('.winner-overlay');
+            if (overlay) overlay.remove();
+
+            // 모든 요소 제거
+            document.querySelectorAll('.stone, .hit-effect, .damage-text, .heal-effect, .heal-text, .potion').forEach(el => el.remove());
+
+            okjiBumps.innerHTML = '';
+            bbangbangiBumps.innerHTML = '';
+
+            currentTurn = 'bbangbbangi';
+            okjiHp = maxHp;
+            bbangbangiHp = maxHp;
+            okjiBumpCount = 0;
+            bbangbangiBumpCount = 0;
+            isAnimating = false;
+            power = 0;
+            angle = 45;
+            potions = [];
+
+            updateHpDisplay('okji');
+            updateHpDisplay('bbangbbangi');
+            turnIndicator.textContent = '빵빵이의 차례!';
+            turnIndicator.style.borderColor = '#6bcf63';
+            turnIndicator.style.display = 'block';
+            playerControls.style.opacity = '1';
+            playerControls.style.pointerEvents = 'auto';
+            powerGauge.style.width = '0%';
+            angleValue.textContent = '45°';
+            needle.style.transform = 'translateY(-50%) rotate(-45deg)';
+
+            updateTrajectory();
+            startPotionSpawner();
+        }
+
+        // 초기화
+        needle.style.transform = `translateY(-50%) rotate(-${angle}deg)`;
+        updateTrajectory();
+        startPotionSpawner();
+    </script>
+</body>
+
+</html>
+</CodeContent>
+<parameter name="EmptyFile">false
